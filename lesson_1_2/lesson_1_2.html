@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第二节课</title>
+  <style>
+    :root {
+      --text: #222;
+      --muted: #555;
+      --line: #ccc;
+      --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #ececec;
+      color: var(--text);
+      font-family: var(--font);
+      overflow: hidden;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 26px 40px 38px;
+      display: none;
+      flex-direction: column;
+    }
+
+    .slide.active { display: flex; }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.3;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #222;
+    }
+
+    h3 {
+      font-size: 19px;
+      margin: 10px 0 6px;
+    }
+
+    p, li, td, th {
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    p + p { margin-top: 6px; }
+
+    .lead { margin-bottom: 6px; }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    ul { padding-left: 1.2em; }
+    li + li { margin-top: 3px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      width: 22%;
+      background: #f4f4f4;
+      font-weight: 700;
+    }
+
+    .footer {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 12px;
+      display: flex;
+      justify-content: flex-end;
+      color: #888;
+      font-size: 13px;
+    }
+
+    .notes {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 26vh;
+      background: #111;
+      color: #eee;
+      padding: 12px 20px 16px;
+      display: none;
+      overflow: auto;
+      z-index: 20;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .notes.show { display: block; }
+
+    .hint {
+      position: fixed;
+      right: 12px;
+      top: 10px;
+      color: #888;
+      font-size: 12px;
+      z-index: 10;
+    }
+
+    .nav-zone {
+      position: absolute;
+      top: 0;
+      bottom: 32px;
+      width: 10%;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .nav-zone.prev { left: 0; }
+    .nav-zone.next { right: 0; }
+  </style>
+</head>
+<body>
+  <div class="hint">← → 翻页　N 讲稿　F 全屏</div>
+  <div class="stage">
+    <div class="deck" id="deck">
+      <section class="slide active" data-notes="这节课讲 harness 是怎么一步步被逼出来的。现在外面常用三层来讲：提示词工程管这句话怎么说，上下文工程管模型此刻看到什么，harness 工程管它能做什么、做错了怎么办。三层是包含关系。后面三页分别讲这三层，最后一页把关键技术挂回这条线。">
+        <h2>1. 三层工程</h2>
+        <p class="lead">这节课讲 harness 的发展过程。现在更常见的讲法，是看工程对象怎么一层层放大：先是一句话，再是整个上下文，最后是模型外面整套运行系统。</p>
+        <table>
+          <tr>
+            <th>提示词工程</th>
+            <td>管这句话怎么说。优化单轮指令、例子和输出格式。核心问题是：怎么问，模型才听得懂。</td>
+          </tr>
+          <tr>
+            <th>上下文工程</th>
+            <td>管模型此刻看到什么。优化进入窗口的全部信息：系统提示、历史、工具说明、检索结果、记忆。核心问题是：这一步该给它看什么。</td>
+          </tr>
+          <tr>
+            <th>Harness 工程</th>
+            <td>管它能做什么，做错了怎么办。优化循环、工具执行、权限、验证、恢复和会话。核心问题是：怎样让系统稳定把事做完。</td>
+          </tr>
+        </table>
+        <h3>三层是包含关系</h3>
+        <p>提示词变成上下文工程的一部分。上下文工程变成 harness 里负责“给模型看什么”的那一层。常见公式是：Agent = Model + Harness。模型负责判断，harness 负责让这个判断能在真实环境里落地。</p>
+        <div class="cols">
+          <div>
+            <h3>为什么会一层层往外走</h3>
+            <p>每一层都是上一层不够用之后才出现的。提示词解决不了缺资料、缺工具。上下文给对了，系统仍可能跑偏、做错、停不下来。所以工程对象从一句话，走到窗口，再走到整套运行装置。</p>
+          </div>
+          <div>
+            <h3>这节课怎么往下讲</h3>
+            <p>第 2 页讲提示词工程。第 3 页讲上下文工程。第 4 页讲 harness 工程。第 5 页把 ReAct、工具调用、MCP 这些关键技术挂回这条线。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-notes="提示词工程是最早形成共识的一层。GPT-3 证明例子可以直接放进提示里。Chain-of-Thought 证明让模型一步步想，效果会好很多。ChatGPT 之后，写提示变成大众技能。Copilot 则让模型进入真实工作流。它的上限也清楚：单轮、静态、没有工具和记忆，问法再好，也补不上模型当时看不到的信息。">
+        <h2>2. 提示词工程</h2>
+        <p>大模型先解决的是“能理解、能按提示做事”。提示词工程要解决的是：同一模型，怎么问，结果差很多。</p>
+        <table>
+          <tr>
+            <th>Attention</th>
+            <td>2017 年 Attention is All You Need 提出 Transformer。模型开始能在一段文字里抓住重点。这是后面大模型的底座。</td>
+          </tr>
+          <tr>
+            <th>GPT-3</th>
+            <td>2020 年前后，模型开始能从提示里的例子学会任务，不必重新训练。提示本身变成一种用法。</td>
+          </tr>
+          <tr>
+            <th>思维链</th>
+            <td>2022 年 Chain-of-Thought 表明，让模型把中间推理写出来，复杂任务的正确率会明显上升。</td>
+          </tr>
+          <tr>
+            <th>ChatGPT / Copilot</th>
+            <td>ChatGPT 让写提示变成大众技能。Copilot 让模型进入真实工作流，对着代码和当前任务给建议。</td>
+          </tr>
+        </table>
+        <div class="cols">
+          <div>
+            <h3>这一层在做什么</h3>
+            <ul>
+              <li>把任务、角色、步骤和输出格式写清楚</li>
+              <li>用例子告诉模型什么叫做好结果</li>
+              <li>让模型先推理，再给出答案</li>
+            </ul>
+          </div>
+          <div>
+            <h3>它停在哪里</h3>
+            <ul>
+              <li>一次问完，模型不能根据外部结果改下一步</li>
+              <li>提示里没写的资料，模型当时看不到</li>
+              <li>没有工具，就不能查、不能改、不能执行</li>
+            </ul>
+          </div>
+        </div>
+        <p>所以提示词工程解决的是“怎么问”。它解决不了“模型当时知道什么”，也解决不了“问完之后谁去执行”。</p>
+      </section>
+
+      <section class="slide" data-notes="任务变成多轮之后，瓶颈从怎么问，转到模型此刻看到什么。这就是上下文工程。Karpathy 的说法是，把上下文窗口填进下一步刚好需要的信息。常见做法是写入、选取、压缩、隔离。KV 缓存也放在这一层：前缀保持稳定，新内容往后追加，缓存才用得上。上下文给对了，系统仍可能跑偏，所以还要再往外走一层。">
+        <h2>3. 上下文工程</h2>
+        <p>Agent 一开始连续工作，提示词就不够了。每一轮真正起作用的，是窗口里那一整包信息。</p>
+        <table>
+          <tr>
+            <th>它管什么</th>
+            <td>系统提示、工具说明、对话历史、检索结果、记忆、当前任务状态。目标是让模型这一步看到刚好够用的信息。</td>
+          </tr>
+          <tr>
+            <th>为什么出现</th>
+            <td>2025 年这个词被叫响。大家发现，工业级应用真正难的，是给模型组织上下文。提示词只是其中一部分。</td>
+          </tr>
+          <tr>
+            <th>常见做法</th>
+            <td>写入：把中间结果存到外面。选取：按需检索。压缩：长历史先收成摘要。隔离：不同任务不要混在同一个窗口里。</td>
+          </tr>
+        </table>
+        <div class="cols">
+          <div>
+            <h3>窗口一长会怎样</h3>
+            <ul>
+              <li>历史和工具结果把窗口填满，前面的步骤被挤掉</li>
+              <li>无关资料太多，关键信息反而看不见</li>
+              <li>每轮都重算长上下文，速度和费用都会上去</li>
+            </ul>
+          </div>
+          <div>
+            <h3>KV 缓存和上下文怎么配合</h3>
+            <p>生成下一个 token 时，前面已经算过的 Key 和 Value 可以存下来。缓存按前缀命中，所以系统提示和前面的历史要尽量不动，新内容往后追加。开头一改，后面的缓存就会失效。</p>
+          </div>
+        </div>
+        <p>上下文工程解决的是“给模型看什么”。它还没有解决“看完之后怎么执行、怎么检查、做错了怎么拉回来”。</p>
+      </section>
+
+      <section class="slide" data-notes="上下文给对了，系统仍可能跑偏、做错、停不下来。于是工程对象变成模型外面整套运行装置，这就是 harness。它要管循环、工具、上下文、权限、验证和会话。同一个模型，只改 harness，分数就能上去。Claude Code、Codex、DeepSeek harness、pi，差很多的地方也在这里。">
+        <h2>4. Harness 工程</h2>
+        <p>Harness 是模型外面那层运行装置。模型决定下一步想做什么，harness 决定这件事能不能安全地做完，以及做错了怎么发现、怎么改。</p>
+        <table>
+          <tr>
+            <th>循环</th>
+            <td>反复调用模型。模型提出行动，系统执行，把结果送回去，再决定下一步。直到完成，或者碰到步数、费用、人工中断。</td>
+          </tr>
+          <tr>
+            <th>工具</th>
+            <td>决定模型能用哪些工具，并真正去执行读写、命令和外部接口。模型只提出请求。</td>
+          </tr>
+          <tr>
+            <th>上下文</th>
+            <td>每一轮重新组装系统提示、历史、检索结果和工具输出，并尽量保住可复用的前缀。</td>
+          </tr>
+          <tr>
+            <th>权限与环境</th>
+            <td>决定哪些操作要确认，代码和命令在什么环境里运行。</td>
+          </tr>
+          <tr>
+            <th>验证与恢复</th>
+            <td>做完要检查。失败了把错误送回模型，让它改，同时避免在同一个错误上转圈。</td>
+          </tr>
+          <tr>
+            <th>会话</th>
+            <td>保存过程。中断后能接着做，不用每次从头开始。</td>
+          </tr>
+        </table>
+        <p>同一个模型，只改 harness，任务分数就能上去。Claude Code、Codex、DeepSeek harness、pi，模型可以相近，表现差很多，差在这层系统怎么组织。</p>
+      </section>
+
+      <section class="slide" data-notes="最后把关键技术挂回三层。提示词阶段留下思维链和提示写法。Agent 阶段留下 ReAct 循环和工具调用。上下文阶段留下检索、压缩和 KV 缓存。Harness 阶段留下 MCP、权限、验证，以及可以安装的编码智能体。后面课程会拆开讲这些部件，并在 AppWorld 上验证。">
+        <h2>5. 关键技术挂回这条线</h2>
+        <p>发展过程里出现的技术，都可以放回刚才那三层。论文、产品和名词都能落回对应的一层。</p>
+        <table>
+          <tr>
+            <th>提示词工程</th>
+            <td>提示写法、少样本例子、Chain-of-Thought。解决的是单轮怎么问。</td>
+          </tr>
+          <tr>
+            <th>走向 Agent</th>
+            <td>2022 年 ReAct 给出循环骨架：想一步、做一步、看结果。2023 年 Function calling 让模型给出结构化的工具请求。AutoGPT 证明给目标就能自己跑，也暴露了容易绕圈、做不完。</td>
+          </tr>
+          <tr>
+            <th>上下文工程</th>
+            <td>RAG、记忆、压缩、隔离。KV 缓存解决长上下文的计算成本，前提是前缀保持稳定。</td>
+          </tr>
+          <tr>
+            <th>Harness 工程</th>
+            <td>MCP 把工具接入标准化。编码智能体把循环、工具、权限、会话做成可安装的系统。评测看的是模型和 harness 合在一起，能不能在真实任务里做完，比如 AppWorld。</td>
+          </tr>
+        </table>
+        <h3>这一课先记住的三句话</h3>
+        <ul>
+          <li>提示词工程：这句话怎么说。</li>
+          <li>上下文工程：模型此刻看到什么。</li>
+          <li>Harness 工程：它能做什么，做错了怎么办。</li>
+        </ul>
+        <p>后面的课会把这些部件拆开讲。这一课先把地图立住。</p>
+      </section>
+
+      <div class="nav-zone prev" data-dir="-1" aria-hidden="true"></div>
+      <div class="nav-zone next" data-dir="1" aria-hidden="true"></div>
+
+      <div class="footer">
+        <span id="pageLabel">1 / 5</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="notes" id="notes"></aside>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const slides = [...document.querySelectorAll(".slide")];
+    const pageLabel = document.getElementById("pageLabel");
+    const notes = document.getElementById("notes");
+    let index = 0;
+
+    function fit() {
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      deck.style.transform = `scale(${scale})`;
+    }
+
+    function show(next) {
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+      pageLabel.textContent = `${index + 1} / ${slides.length}`;
+      notes.textContent = slides[index].dataset.notes || "";
+    }
+
+    window.addEventListener("resize", fit);
+    window.addEventListener("keydown", (event) => {
+      if (["ArrowRight", " ", "PageDown"].includes(event.key)) {
+        event.preventDefault();
+        show(index + 1);
+      } else if (["ArrowLeft", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        show(index - 1);
+      } else if (event.key === "Home") {
+        show(0);
+      } else if (event.key === "End") {
+        show(slides.length - 1);
+      } else if (event.key.toLowerCase() === "n") {
+        notes.classList.toggle("show");
+      } else if (event.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+
+    document.querySelectorAll(".nav-zone").forEach((zone) => {
+      zone.addEventListener("click", () => show(index + Number(zone.dataset.dir)));
+    });
+
+    fit();
+    show(0);
+  </script>
+</body>
+</html>

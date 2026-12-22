@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第一节课</title>
+  <style>
+    :root {
+      --text: #222;
+      --muted: #555;
+      --line: #ccc;
+      --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #ececec;
+      color: var(--text);
+      font-family: var(--font);
+      overflow: hidden;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 40px 40px;
+      display: none;
+      flex-direction: column;
+    }
+
+    .slide.active { display: flex; }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.3;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #222;
+    }
+
+    h3 {
+      font-size: 20px;
+      margin: 12px 0 8px;
+    }
+
+    p, li, td, th {
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    p + p { margin-top: 8px; }
+
+    .lead { margin-bottom: 8px; }
+
+    .outline {
+      margin-top: 8px;
+      padding-left: 1.3em;
+    }
+
+    .outline li + li { margin-top: 8px; }
+
+    .bio { margin-bottom: 8px; }
+    .bio p { font-size: 17px; line-height: 1.6; }
+
+    .shots {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .shot {
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #fafafa;
+    }
+
+    .shot .cap {
+      padding: 6px 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #333;
+      border-bottom: 1px solid var(--line);
+      background: #f6f6f6;
+    }
+
+    .shot img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: contain;
+      object-position: top center;
+      background: #fff;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    ul { padding-left: 1.2em; }
+    li + li { margin-top: 4px; }
+
+    .flow {
+      margin: 10px 0;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      width: 22%;
+      background: #f4f4f4;
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .footer {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 12px;
+      display: flex;
+      justify-content: flex-end;
+      color: #888;
+      font-size: 13px;
+    }
+
+    .notes {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 26vh;
+      background: #111;
+      color: #eee;
+      padding: 12px 20px 16px;
+      display: none;
+      overflow: auto;
+      z-index: 20;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .notes.show { display: block; }
+
+    .hint {
+      position: fixed;
+      right: 12px;
+      top: 10px;
+      color: #888;
+      font-size: 12px;
+      z-index: 10;
+    }
+
+    .nav-zone {
+      position: absolute;
+      top: 0;
+      bottom: 32px;
+      width: 10%;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .nav-zone.prev { left: 0; }
+    .nav-zone.next { right: 0; }
+  </style>
+</head>
+<body>
+  <div class="hint">← → 翻页　N 讲稿　F 全屏</div>
+  <div class="stage">
+    <div class="deck" id="deck">
+      <section class="slide active" data-notes="大家好，这是第一节课，先做课程介绍。Harness 现在很热门，应该也有很多同学感兴趣。我自己在这块有一些经验，所以想做一门面向零基础的入门课，把之前的工作和经验拿出来分析一下。这节会讲：导读课程、介绍自己、为什么做这个事情、课程形式，以及课程中会收获什么。">
+        <h2>1. 导读课程</h2>
+        <p class="lead">Harness 现在很热门，应该也有很多同学感兴趣。我自己在这块有一些经验，所以想做一门面向零基础的入门课，把之前的工作和经验拿出来分析一下。</p>
+        <p>这门课会从零讲起：harness 是什么、怎么搭、怎么测，以及怎么按自己的场景改。第一节先把课程本身和做事的判断讲清楚。</p>
+        <h3>这门课会怎么上</h3>
+        <ul class="outline">
+          <li>面向零基础，按入门课来讲，不先假设你已经做过 Agent。</li>
+          <li>一节视频大概 5 分钟，预计一个月陆陆续续做完。看得人多可以线上一起讨论，看得人少就慢慢往前做。</li>
+          <li>课程会涉及 harness 主要的技术栈和方法论，主流用到的技术基本都会讲到。</li>
+          <li>跟着项目做的话，会跑出自己的 AppWorld 分数，并建设简单的问数系统和知识检索系统。</li>
+        </ul>
+        <h3>第一节课讲什么</h3>
+        <table>
+          <tr>
+            <th>1. 导读课程</th>
+            <td>这门课做什么，为什么现在值得学 harness。</td>
+          </tr>
+          <tr>
+            <th>2. 介绍自己</th>
+            <td>从 NLP 做到 Agent，以及 Capybara 在 AppWorld 上的成绩。</td>
+          </tr>
+          <tr>
+            <th>3. 为什么做这个事情</th>
+            <td>认知差异、开发流程，以及为什么还要自己做 harness。</td>
+          </tr>
+          <tr>
+            <th>4. 课程形式与收获</th>
+            <td>课程怎么安排，学完能带走什么。</td>
+          </tr>
+        </table>
+      </section>
+
+      <section class="slide" data-notes="我是 23 年 6 月接触自然语言的项目，先做了半年 NLP，包括信息提取、文本分类。24 年后一直做 Agent 至今。26 年 8 月自己做了 Capybara。AppWorld 上发布时是第 3 名，现在是第 6 名。左边是现在的总榜，右边这张是发布时的成绩。">
+        <h2>2. 介绍自己</h2>
+        <div class="bio">
+          <p>我是 23 年 6 月接触自然语言的项目。先做了半年 NLP 任务，包括信息提取、文本分类。24 年后一直做 Agent 至今，基本上从 Agent 概念提出以来，就一直在做相关工作，也积累了很多经验。</p>
+          <p>26 年 8 月自己做了 Capybara 项目，在 AppWorld 基准测试中排行第 6（发布时第 3）。现在有点时间，想把这块工作记录下来，分享给大家，也是我 review 过往工作的机会，希望能和大家一起共同进步。</p>
+        </div>
+        <div class="shots">
+          <figure class="shot">
+            <figcaption class="cap">
+              现在：总榜第 6 名。方法 kecaipan capybara，模型 gpt-5.6-luna，日期 2026-08-08。<br />
+              Test-Normal：TGC 85.1，SGC 73.2。Test-Challenge：TGC 73.4，SGC 52.5。
+            </figcaption>
+            <img src="materials/成绩2.png" alt="AppWorld 总榜，kecaipan capybara 现在第 6 名" />
+          </figure>
+          <figure class="shot">
+            <figcaption class="cap">
+              发布时是第 3 名，现在是第 6 名。方法、模型、日期与左图相同。<br />
+              Test-Normal：TGC 69.8，SGC 57.1。Test-Challenge：TGC 73.3，SGC 53.8。
+            </figcaption>
+            <img src="materials/成绩_1.jpg" alt="AppWorld 榜单，发布时第 3 名，现在第 6 名" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-notes="为什么想做这个事情呢？最近面试和工作中和很多人沟通，发现有很多认知上不同，毕竟还是挺新的东西。最大的问题是，很多公司做 Agent 还是按软件开发规范：架构、需求、编码、测试、上线。我做了两年多，觉得 Agent 更像科研，再不济也是炼金术。流程应该是猜想、假设，然后实验，再实装。另外，Claude、Codex 很强，DeepSeek harness、pi 也够用，但覆盖全部场景的 harness 本身就很难。专业环境下，符合自己和企业性格、工作方式的 harness 仍然很重要。">
+        <h2>3. 为什么做这个事情</h2>
+        <p>为什么想做这个事情呢？最近面试和工作中和很多人沟通，发现有很多认知上不同。毕竟这还是挺新的东西。</p>
+        <div class="cols">
+          <div>
+            <h3>最大的问题</h3>
+            <p>Agent 开发工作，很多公司还是以软件开发的规范去做：架构、需求、编码、测试、上线。这是经典的软件开发流程。</p>
+            <p class="flow">架构 → 需求 → 编码 → 测试 → 上线</p>
+          </div>
+          <div>
+            <h3>我自己的判断</h3>
+            <p>我做 Agent 这两年多，觉得 Agent 应该更像科研活动，再不济也应该是炼金术。我有时候会开玩笑说，自己是炼金术士。</p>
+            <p class="flow">猜想、假设 → 实验 → 实装</p>
+            <p>按这个流程不断提升 Agent 的能力。大学时读的是物理专业这类基础学科，想法会和程序员有些不一样。</p>
+          </div>
+        </div>
+        <h3>为什么还有必要自己做 Agent</h3>
+        <p>为什么还有必要去做一个自己的 Agent，或者需要了解 Agent 的原理和建设过程？现在的 Claude、Codex 很强，DeepSeek harness、pi 这样的开源 Agent 也够用。</p>
+        <p>但我还是觉得，想做一个覆盖全部场景的 harness，本身就很难。专业环境下的 harness 在未来几年，还是有必要去做的。一个符合自己和企业性格、工作方式的 harness，还是很重要的。</p>
+      </section>
+
+      <section class="slide" data-notes="课程形式：为了能在抖音上传播，也符合现在大家的节奏，一节视频大概 5 分钟左右。预计一个月的时间陆陆续续做完。要是看得人多，可以线上一起讨论一下；要是看得人少，就这样慢慢往前做。课程中会把 harness 主要的技术栈和方法论都涉及。跟着项目做的话，会跑出自己的 AppWorld 分数，会建设一个简单的问数系统，以及知识检索系统。基本上主流用到的技术都会涉及。">
+        <h2>4. 课程形式与收获</h2>
+        <div class="cols">
+          <div>
+            <h3>课程形式</h3>
+            <p>为了能在抖音上传播，也是为了符合现在大家的节奏，所以一节视频大概 5 分钟左右。预计是一个月的时间，陆陆续续做完吧。</p>
+            <ul>
+              <li>一节视频大概 5 分钟左右</li>
+              <li>预计一个月的时间，陆陆续续做完</li>
+              <li>要是看得人多，可以线上一起讨论一下</li>
+              <li>要是看得人少，就这样慢慢往前做吧</li>
+            </ul>
+            <p>这节先导读。后面按这个长度，把 harness 的技术栈和方法论接着讲。</p>
+          </div>
+          <div>
+            <h3>课程中会收获什么</h3>
+            <p>课程中会把 harness 主要的技术栈、方法论都会涉及。基本上主流用到的技术都会涉及。</p>
+            <ul>
+              <li>课程结束后，如果跟着项目做，会跑出自己的 AppWorld 分数</li>
+              <li>会建设一个简单的问数系统</li>
+              <li>会建设一个知识检索系统</li>
+            </ul>
+            <p>第二页那两张图，是 Capybara 已经交过的 AppWorld 成绩。后面跟着做，目标是自己也能跑出分数。</p>
+          </div>
+        </div>
+        <table>
+          <tr>
+            <th>harness</th>
+            <td>主要技术栈和方法论都会涉及，主流用到的技术基本都会讲到。</td>
+          </tr>
+          <tr>
+            <th>AppWorld</th>
+            <td>跟着项目做，会跑出自己的分数。Capybara 发布时是第 3 名，现在是第 6 名。</td>
+          </tr>
+          <tr>
+            <th>问数系统</th>
+            <td>建设一个简单的问数系统。</td>
+          </tr>
+          <tr>
+            <th>知识检索</th>
+            <td>建设一个知识检索系统。</td>
+          </tr>
+        </table>
+      </section>
+
+      <div class="nav-zone prev" data-dir="-1" aria-hidden="true"></div>
+      <div class="nav-zone next" data-dir="1" aria-hidden="true"></div>
+
+      <div class="footer">
+        <span id="pageLabel">1 / 4</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="notes" id="notes"></aside>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const slides = [...document.querySelectorAll(".slide")];
+    const pageLabel = document.getElementById("pageLabel");
+    const notes = document.getElementById("notes");
+    let index = 0;
+
+    function fit() {
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      deck.style.transform = `scale(${scale})`;
+    }
+
+    function show(next) {
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+      pageLabel.textContent = `${index + 1} / ${slides.length}`;
+      notes.textContent = slides[index].dataset.notes || "";
+    }
+
+    window.addEventListener("resize", fit);
+    window.addEventListener("keydown", (event) => {
+      if (["ArrowRight", " ", "PageDown"].includes(event.key)) {
+        event.preventDefault();
+        show(index + 1);
+      } else if (["ArrowLeft", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        show(index - 1);
+      } else if (event.key === "Home") {
+        show(0);
+      } else if (event.key === "End") {
+        show(slides.length - 1);
+      } else if (event.key.toLowerCase() === "n") {
+        notes.classList.toggle("show");
+      } else if (event.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+
+    document.querySelectorAll(".nav-zone").forEach((zone) => {
+      zone.addEventListener("click", () => show(index + Number(zone.dataset.dir)));
+    });
+
+    fit();
+    show(0);
+  </script>
+</body>
+</html>
